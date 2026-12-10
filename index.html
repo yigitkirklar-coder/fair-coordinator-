@@ -516,7 +516,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padd
 <script>
 /* ======== SETTINGS: edit these two lines ======== */
 const AUTHOR = "Hakkı Yiğit Kırklar";  // your name for the footer
-const GEMINI_QUIZ_URL = "quiz.html"; // bonus game (Too or Enough? – The Fair Quiz Show), same folder as index.html
+const GEMINI_QUIZ_URL = (location.protocol==="http:"||location.protocol==="https:") ? "quiz.html" : "https://yigitkirklar-coder.github.io/fair-coordinator-/quiz.html"; // bonus game (Too or Enough? – The Fair Quiz Show), same folder as index.html
 /* ================================================= */
 
 document.getElementById('author').textContent = AUTHOR;
@@ -1274,6 +1274,12 @@ renderWB();
 
 wireListen();
 go(1);
+</script>
+<script>
+/* If this page is opened as a downloaded file (not from the website), point links to the live site so they never break. */
+(function(){try{if(location.protocol!=="http:"&&location.protocol!=="https:"){
+document.querySelectorAll('a[href="quiz.html"]').forEach(function(a){a.href="https://yigitkirklar-coder.github.io/fair-coordinator-/quiz.html";});
+}}catch(e){}})();
 </script>
 </body>
 </html>

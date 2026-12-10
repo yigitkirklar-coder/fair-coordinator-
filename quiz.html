@@ -669,5 +669,11 @@ document.addEventListener("keydown",e=>{
 });
 })();
 </script>
+<script>
+/* If this page is opened as a downloaded file (not from the website), point links to the live site so they never break. */
+(function(){try{if(location.protocol!=="http:"&&location.protocol!=="https:"){
+document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.href="https://yigitkirklar-coder.github.io/fair-coordinator-/index.html";});
+}}catch(e){}})();
+</script>
 </body>
 </html>
