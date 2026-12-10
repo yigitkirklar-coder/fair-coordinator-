@@ -15,7 +15,8 @@
   --r:14px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{overflow-x:hidden}
 body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55}
 button,input,select{font:inherit}
 button{cursor:pointer}
@@ -184,6 +185,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padd
       <button data-go="6" aria-label="Screen 6: Create a candidate (homework)">6</button>
       <button data-go="7" aria-label="Screen 7: Word bank">📖 7</button>
     </nav>
+    <a class="music-toggle" id="quizTop" href="quiz.html" target="_blank" rel="noopener" title="Bonus game: The Fair Quiz Show (opens in a new tab)" style="text-decoration:none">🎮 Quiz</a>
     <button class="music-toggle" id="musicToggle" aria-pressed="true" title="Songs on or off">🎵 <b id="musicState">ON</b></button>
     <button class="help-toggle" id="helpToggle" aria-pressed="true" title="Turn extra help on or off">💡 Extra help: <b id="helpState">ON</b></button>
   </div>
@@ -384,9 +386,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padd
     <div id="justifyBox"></div>
   </div>
   <div class="card" id="geminiCard" hidden>
-    <h2>Bonus quiz ⭐</h2>
-    <p>Try a short <i>too / enough</i> quiz.</p>
-    <a class="btn" id="geminiLink" target="_blank" rel="noopener">Open the quiz ↗</a>
+    <h2>🎮 Bonus game: The Fair Quiz Show</h2>
+    <p>Great work, coordinator! Now play a quick game show with <i>too</i>, <i>enough</i> and <i>very</i>. It opens in a new tab, so your work here stays safe.</p>
+    <a class="btn" id="geminiLink" target="_blank" rel="noopener">🎮 Play the Fair Quiz Show ↗</a>
   </div>
   <div class="card song-card" id="songCard4">
     <h2>🎵 Stage song: The Coordinator Song</h2>
@@ -429,6 +431,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padd
     <div class="opts" id="selfAssess"><button class="opt" data-v="1">1 · Not yet 🌱</button><button class="opt" data-v="2">2 · Almost 🌿</button><button class="opt" data-v="3">3 · Yes! 🌳</button></div>
     <p class="feedback info" id="selfFb"></p>
     <p><b>📸 Show this screen to your teacher.</b></p>
+    <a class="btn" href="quiz.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px">🎮 Bonus game: The Fair Quiz Show ↗</a>
   </div>
   <div class="card song-card" id="songCard5">
     <h2>🎵 Stage song: The Champion Song</h2>
@@ -513,7 +516,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padd
 <script>
 /* ======== SETTINGS: edit these two lines ======== */
 const AUTHOR = "Hakkı Yiğit Kırklar";  // your name for the footer
-const GEMINI_QUIZ_URL = "";          // paste your Gemini Canvas share link here, e.g. "https://g.co/gemini/share/..."
+const GEMINI_QUIZ_URL = "quiz.html"; // bonus game (Too or Enough? – The Fair Quiz Show), same folder as index.html
 /* ================================================= */
 
 document.getElementById('author').textContent = AUTHOR;
@@ -1088,7 +1091,7 @@ function assign(rid){
   if(r.who===n){
     assigned[rid]=n; selCand=null; renderCands(); renderRoles();
     fb(f,'ok',`🎉 <b>${n} → ${r.name}</b><br>${r.win}`); speak(r.win);
-    renderJustify();
+    renderJustify(); checkGemini();
     if(Object.keys(assigned).length===ROLES.length){ setTimeout(()=>fb(f,'ok','🏆 All four jobs have the right person! The fair is going to be great. Explain your choices below, then go to Screen 5.'),1800); }
   } else {
     roleTries[rid]++; hintUsed();
