@@ -675,7 +675,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-go]'); i
 function markDone(n){ if(state.done.has(n)) return; state.done.add(n); $$(`nav.steps button[data-go="${n}"]`).forEach(b=>b.classList.add('done')); if(state.music) playSong(n,{afterVoice:true}); setTimeout(()=>celebrate(n), 700); }
 
 /* ---------- Stage songs (original karaoke tracks, ~30 seconds) ---------- */
-const SONG_SRC = {1:"audio/songs/song1.mp3",2:"audio/songs/song2.mp3",3:"audio/songs/song3.mp3",4:"audio/songs/song4.mp3",5:"audio/songs/song5.mp3",6:"audio/songs/song6.mp3"};
+const SONG_SRC = {1:"audio/songs/karaoke1.mp3",2:"audio/songs/karaoke2.mp3",3:"audio/songs/karaoke3.mp3",4:"audio/songs/karaoke4.mp3",5:"audio/songs/karaoke5.mp3",6:"audio/songs/karaoke6.mp3"};
 const SONG_LIVE = "https://yigitkirklar-coder.github.io/fair-coordinator-/";
 /* when each lyric line starts (seconds): karaoke tracks, the four lines come twice and a soft melody guides the singing */
 const SONG_TIMES = {"1":{"lines":[4.89,7.19,9.5,11.81,14.12,16.42,18.73,21.04],"end":23.38},"2":{"lines":[5.49,8.1,10.7,13.31,15.92,18.53,21.14,23.75],"end":26.39},"3":{"lines":[5.07,7.47,9.87,12.27,14.67,17.07,19.47,21.87],"end":24.3},"4":{"lines":[4.89,7.19,9.21,11.81,14.12,16.42,18.44,21.04],"end":23.38},"5":{"lines":[5.07,7.47,9.87,12.27,14.67,17.07,19.47,21.87],"end":24.3},"6":{"lines":[5.38,7.93,10.16,13.04,15.59,18.14,20.38,23.25],"end":25.83}};
