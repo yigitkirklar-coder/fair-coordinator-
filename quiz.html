@@ -55,8 +55,6 @@ button{font:inherit}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem;box-shadow:0 3px 0 var(--ink);color:var(--ink);text-decoration:none}
 button.pill{cursor:pointer}
 button.pill:active,a.pill:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.small-btn.is-playing{background:#0f5c55!important;color:#fff!important}
-.small-btn.is-error{color:#b3261e!important}
 button.pill[aria-pressed="false"]{background:#e2e8f0;color:var(--muted)}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 
@@ -351,8 +349,6 @@ footer{width:100%;text-align:center;padding:14px 16px 18px;font-size:.86rem;font
 
 <footer>Fair Coordinator · Bonus Game · Prepared by Hakkı Yiğit Kırklar</footer>
 
-<script src="audio/voice/manifest.js"></script>
-<script src="js/audio.js"></script>
 <script>
 (function(){
 "use strict";
@@ -432,12 +428,13 @@ function play(name){
 }
 function startMusic(){ if(!musicOn) return; music.volume=.22; const p=music.play(); if(p&&p.catch) p.catch(()=>{}); }
 function fadeMusic(to, ms=600){ const from=music.volume, t0=performance.now(); (function step(t){ const k=Math.min(1,(t-t0)/ms); music.volume=Math.max(0,from+(to-from)*k); if(k<1) requestAnimationFrame(step); })(t0); }
-/* Ms. Ela's voice: pre-recorded natural narration (js/audio.js), the same in every browser.
-   Falls back to the browser voice only if a recording is missing. */
-const AUDIO = window.FCAudio || { speak(t){ try{ speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance([].concat(t).join(" "))); }catch(e){} }, stop(){ try{ speechSynthesis.cancel(); }catch(e){} }, onState(){} };
-function say(text, opts){ if(!soundOn) return; AUDIO.speak(text, opts); }
-/* the background music steps back while Ms. Ela is talking */
-AUDIO.onState(st=>{ if(!musicOn || music.paused) return; if(st==="loading"||st==="playing") fadeMusic(.06,250); else fadeMusic(S.screen==="end"?.06:.22,450); });
+const canSpeak = "speechSynthesis" in window; let voice=null;
+function pickVoice(){ if(!canSpeak) return; const v=speechSynthesis.getVoices(); voice=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null; }
+if(canSpeak){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function say(text, rate=1, pitch=1.1){
+  if(!soundOn || !canSpeak) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=voice?voice.lang:"en-GB"; if(voice) u.voice=voice; u.rate=rate; u.pitch=pitch; speechSynthesis.speak(u); }catch(e){}
+}
 const live = document.getElementById("live");
 function announce(t){ live.textContent=""; setTimeout(()=>live.textContent=t,40); }
 
@@ -576,7 +573,7 @@ function useHint(){
 }
 function answer(k){
   if(S.answered||S.screen!=="quiz") return; S.answered=true;
-  AUDIO.stop();
+  if(canSpeak) speechSynthesis.cancel();
   const q=S.queue[S.i], chosen=q.opts[k], ok=chosen===q.a, btns=$("opts").querySelectorAll(".opt");
   btns.forEach((b,j)=>{ b.disabled=true; const t=q.opts[j];
     if(t===q.a){ b.classList.add("ok"); b.querySelector(".st").textContent="✅"; }
@@ -604,7 +601,7 @@ function answer(k){
     play("wrong"); if(lost) setTimeout(()=>play("heart"),250);
     flash(false); const st=$("s-quiz"); st.classList.remove("shake"); void st.offsetWidth; st.classList.add("shake");
     hostMood($("hostQ"),"sad"); bubble($("bubbleQ"), BUBBLE_BAD[Math.floor(Math.random()*BUBBLE_BAD.length)]);
-    say(SAY_BAD[Math.floor(Math.random()*SAY_BAD.length)]);
+    say(SAY_BAD[Math.floor(Math.random()*SAY_BAD.length)],1,1);
     announce("Not correct. The correct answer is: "+q.a);
   }
   hud(lost);
@@ -651,11 +648,12 @@ $("b-start").addEventListener("click",()=>{ play("click"); newGame("full"); });
 $("b-go").addEventListener("click",()=>{ play("click"); renderQ(); });
 $("b-next").addEventListener("click",next);
 $("b-hint").addEventListener("click",useHint);
-$("b-listen").addEventListener("click",()=>{ const q=S.queue[S.i]; if(!q) return; if(!soundOn){ soundOn=true; $("soundBtn").setAttribute("aria-pressed",true); $("soundBtn").textContent="🔊 Sound"; } say([q.q.replace("___","blank"), ...q.opts.map((o,k)=>"ABC"[k]+": "+o)], {btn:$("b-listen")}); });
+$("b-listen").addEventListener("click",()=>{ const q=S.queue[S.i]; if(!q) return; say(q.q.replace("___","blank")+" "+q.opts.map((o,k)=>"ABC"[k]+": "+o).join(". "),.92,1); });
 $("b-replay").addEventListener("click",()=>{ play("click"); fadeMusic(.22,300); newGame("full"); });
 $("b-practice").addEventListener("click",()=>{ play("click"); fadeMusic(.22,300); newGame("practice"); });
-$("soundBtn").addEventListener("click",()=>{ soundOn=!soundOn; $("soundBtn").setAttribute("aria-pressed",soundOn); $("soundBtn").textContent=soundOn?"🔊 Sound":"🔇 Sound"; if(!soundOn) AUDIO.stop(); else play("click"); });
+$("soundBtn").addEventListener("click",()=>{ soundOn=!soundOn; $("soundBtn").setAttribute("aria-pressed",soundOn); $("soundBtn").textContent=soundOn?"🔊 Sound":"🔇 Sound"; if(!soundOn&&canSpeak) speechSynthesis.cancel(); else play("click"); });
 $("musicBtn").addEventListener("click",()=>{ musicOn=!musicOn; $("musicBtn").setAttribute("aria-pressed",musicOn); $("musicBtn").textContent=musicOn?"🎵 Music":"🎵 Off"; if(musicOn && S.screen!=="start") startMusic(); else music.pause(); });
+if(!canSpeak) $("b-listen").disabled=true;
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) music.pause(); else if(musicOn && S.screen!=="start") startMusic(); });
 document.addEventListener("keydown",e=>{
   if(e.repeat||e.ctrlKey||e.metaKey||e.altKey) return; const k=e.key.toLowerCase();
